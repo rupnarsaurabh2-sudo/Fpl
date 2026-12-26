@@ -2,23 +2,25 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Functions in C | 4D Interactive Presentation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Functions in C — Interactive Presentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #03060f;
-      --surface: rgba(10, 17, 34, 0.68);
-      --border: rgba(56, 189, 248, 0.24);
-      --accent: #00f5d4;
-      --accent-2: #38bdf8;
-      --accent-3: #a855f7;
-      --amber: #fbbf24;
+      --bg: #05070e;
+      --surface: rgba(15, 21, 36, 0.72);
+      --surface-solid: #0b101e;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --accent: #22d3ee;
+      --accent-2: #6366f1;
+      --accent-3: #f59e0b;
+      --green: #10b981;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,552 +31,516 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: 'Space Grotesk', system-ui, sans-serif;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
-      user-select: none;
     }
 
-    /* 4D Tesseract & Particle Canvas */
-    #canvas-4d {
+    /* Ambient Aurora Background (GPU-only, 60fps on Mobile & Smartboard) */
+    .ambient {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
+      overflow: hidden;
+    }
+    .aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.22;
+      transition: background 1s ease;
+      will-change: transform;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .aurora-1 { width: 520px; height: 520px; top: -180px; left: -120px; background: var(--accent); }
+    .aurora-2 { width: 480px; height: 480px; bottom: -180px; right: -100px; background: var(--accent-2); animation-delay: -6s; }
+    .aurora-3 { width: 320px; height: 320px; top: 35%; left: 45%; background: #a855f7; opacity: 0.12; animation-delay: -11s; }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(45px, -30px, 0) scale(1.12); }
     }
 
-    /* Dynamic Ambient Glowing Orbs */
-    .ambient-layer {
+    /* Subtle Dot Matrix */
+    .dot-grid {
       position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      overflow: hidden;
-    }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.28;
-      transition: background 1.2s ease, transform 1.2s ease;
-      animation: orbFloat 14s ease-in-out infinite alternate;
-    }
-    .orb-a { width: 42vw; height: 42vw; max-width: 560px; max-height: 560px; top: -12%; left: -10%; background: var(--accent); }
-    .orb-b { width: 38vw; height: 38vw; max-width: 500px; max-height: 500px; bottom: -14%; right: -8%; background: var(--accent-2); animation-delay: -5s; }
-    .orb-c { width: 26vw; height: 26vw; max-width: 340px; max-height: 340px; top: 38%; left: 45%; background: var(--accent-3); opacity: 0.16; animation-delay: -9s; }
-
-    @keyframes orbFloat {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(40px, -30px) scale(1.12); }
-      100% { transform: translate(-25px, 35px) scale(0.95); }
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
     }
 
-    /* Subtle Tech Grid Overlay */
-    .grid-overlay {
+    /* Top Progress Line */
+    .progress-bar {
       position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-      background-image:
-        linear-gradient(rgba(56, 189, 248, 0.035) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%);
-      -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 85%);
-    }
-
-    /* Top Progress Bar */
-    .progress-track {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 4px;
+      top: 0; left: 0; right: 0;
+      height: 3px;
       background: rgba(255, 255, 255, 0.06);
       z-index: 60;
     }
     .progress-fill {
       height: 100%;
       width: 12.5%;
-      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--amber));
-      box-shadow: 0 0 18px var(--accent);
-      transition: width 0.7s var(--ease);
+      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--accent-3));
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.7);
+      transition: width 0.55s var(--ease);
     }
 
-    /* Top HUD Header */
-    .top-hud {
+    /* Minimal Top Bar */
+    .topbar {
       position: fixed;
-      top: 16px;
-      left: 24px;
-      right: 24px;
-      z-index: 50;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      padding: 0 clamp(16px, 3vw, 36px);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      z-index: 50;
+      background: linear-gradient(to bottom, rgba(5, 7, 14, 0.9), rgba(5, 7, 14, 0));
       pointer-events: none;
     }
-    .brand-chip, .counter-chip {
+    .topbar-chip {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.7rem, 1vw, 0.84rem);
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(8, 14, 28, 0.72);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(15, 21, 36, 0.75);
       border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      color: var(--accent);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
     }
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
+    .topbar-chip strong { color: var(--text); }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-      animation: pulse 1.8s infinite;
+      box-shadow: 0 0 10px var(--accent);
     }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
 
-    /* 4D Perspective Stage */
+    /* 3D Stage */
     .stage {
       position: relative;
       z-index: 10;
       width: 100%;
       height: 100%;
-      perspective: 2000px;
-      transform-style: preserve-3d;
+      perspective: 1600px;
     }
 
+    /* Bulletproof Scrollable Slide (NEVER clips top on mobile/laptop) */
     .slide {
       position: absolute;
       inset: 0;
-      padding: clamp(64px, 7vh, 88px) clamp(20px, 6vw, 96px) clamp(96px, 11vh, 116px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 72px clamp(16px, 5vw, 88px) 100px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transform-origin: center center;
-      will-change: transform, opacity, filter;
-      transition:
-        transform 0.9s var(--ease),
-        opacity 0.65s ease,
-        filter 0.7s ease,
-        visibility 0.9s;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: rgba(0, 245, 212, 0.35) transparent;
+      will-change: transform, opacity;
+      transition: transform 0.7s var(--ease), opacity 0.55s ease, visibility 0.7s;
     }
 
-    /* 4D Dimensional States */
-    .slide.state-prev {
-      transform: translate3d(-12%, -2%, -380px) rotateY(-28deg) rotateX(6deg) scale(0.86);
-      opacity: 0;
-      filter: blur(10px);
+    .slide.is-prev {
+      transform: translate3d(-60px, 0, -140px) rotateY(-10deg) scale(0.95);
     }
-    .slide.state-next {
-      transform: translate3d(12%, 2%, -380px) rotateY(28deg) rotateX(-6deg) scale(0.86);
-      opacity: 0;
-      filter: blur(10px);
+    .slide.is-next {
+      transform: translate3d(60px, 0, -140px) rotateY(10deg) scale(0.95);
     }
     .slide.active {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg) scale(1);
-      filter: blur(0px);
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
     }
 
-    .slide-inner {
+    /* margin: auto safely centers vertically when space allows, and scrolls cleanly when tall */
+    .slide-wrap {
       width: 100%;
-      max-width: 1360px;
+      max-width: 1240px;
       margin: auto;
     }
 
-    /* Staggered Reveal */
-    .slide .reveal {
+    /* Staggered Entrance */
+    .slide .stagger {
       opacity: 0;
-      transform: translate3d(0, 26px, -40px);
-      transition: opacity 0.7s var(--ease), transform 0.75s var(--ease);
+      transform: translateY(18px);
+      transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
     }
-    .slide.active .reveal {
+    .slide.active .stagger {
       opacity: 1;
-      transform: translate3d(0, 0, 0);
+      transform: translateY(0);
     }
-    .slide.active .reveal:nth-child(1) { transition-delay: 0.08s; }
-    .slide.active .reveal:nth-child(2) { transition-delay: 0.16s; }
-    .slide.active .reveal:nth-child(3) { transition-delay: 0.24s; }
-    .slide.active .reveal:nth-child(4) { transition-delay: 0.32s; }
+    .slide.active .stagger:nth-child(1) { transition-delay: 0.05s; }
+    .slide.active .stagger:nth-child(2) { transition-delay: 0.12s; }
+    .slide.active .stagger:nth-child(3) { transition-delay: 0.18s; }
+    .slide.active .stagger:nth-child(4) { transition-delay: 0.24s; }
 
-    /* Typography (Scales for Phone -> Laptop -> 4K Digital Board) */
-    .eyebrow {
+    /* Typography */
+    .kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.68rem, 0.95vw, 0.82rem);
-      letter-spacing: 2px;
+      font-size: clamp(0.7rem, 0.9vw, 0.78rem);
+      letter-spacing: 1.6px;
       text-transform: uppercase;
       color: var(--accent);
-      background: rgba(0, 245, 212, 0.08);
-      border: 1px solid rgba(0, 245, 212, 0.3);
-      padding: 5px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(2.2rem, 5.4vw, 4.8rem);
-      font-weight: 900;
-      letter-spacing: 2px;
-      line-height: 1.06;
-      background: linear-gradient(135deg, #ffffff 10%, var(--accent) 55%, var(--accent-2) 100%);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 5.8vw, 4.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 32px rgba(0, 245, 212, 0.28));
     }
 
     h2 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.35rem, 2.7vw, 2.45rem);
-      font-weight: 800;
-      letter-spacing: 0.5px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.55rem, 3vw, 2.5rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: #ffffff;
-      margin-bottom: 6px;
+      line-height: 1.15;
+      margin-bottom: 8px;
     }
 
-    .subtitle {
-      font-size: clamp(0.9rem, 1.3vw, 1.18rem);
+    .lead {
+      font-size: clamp(0.95rem, 1.3vw, 1.15rem);
       color: var(--muted);
-      margin-bottom: clamp(16px, 2.5vh, 26px);
-      max-width: 880px;
-      line-height: 1.5;
+      line-height: 1.55;
+      max-width: 780px;
+      margin-bottom: clamp(18px, 3vh, 28px);
     }
 
-    /* Grids */
+    /* Bento Grids */
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(14px, 2vw, 24px);
-      width: 100%;
+      gap: clamp(14px, 2vw, 22px);
     }
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: clamp(10px, 1.4vw, 16px);
-      width: 100%;
     }
 
-    /* Floating Ambient Glass Cards */
+    /* Premium Bento Card */
     .card {
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: clamp(16px, 2vw, 26px);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.5),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      transform-style: preserve-3d;
-      transition: transform 0.25s var(--ease), border-color 0.35s ease, box-shadow 0.35s ease;
-      overflow: hidden;
-      animation: cardFloat 7s ease-in-out infinite;
+      border-radius: 18px;
+      padding: clamp(18px, 2.2vw, 26px);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.28s var(--ease), border-color 0.28s ease, box-shadow 0.28s ease;
     }
-    .card:nth-child(2n) { animation-delay: -3.5s; }
-
-    @keyframes cardFloat {
-      0%, 100% { translate: 0 0; }
-      50% { translate: 0 -5px; }
-    }
-
-    /* Mouse-Tracking Ambient Spotlight inside Cards */
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        420px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(0, 245, 212, 0.14),
-        transparent 60%
-      );
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-    }
-    .card:hover::before { opacity: 1; }
     .card:hover {
-      border-color: rgba(0, 245, 212, 0.55);
-      box-shadow:
-        0 26px 60px rgba(0, 245, 212, 0.14),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-color: var(--border-hi);
+      transform: translateY(-3px);
+      box-shadow: 0 26px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
     }
 
-    .pill {
+    .badge {
       display: inline-block;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.66rem, 0.85vw, 0.76rem);
-      font-weight: 700;
-      letter-spacing: 1.2px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
-      padding: 5px 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 14px;
     }
-    .pill-cyan { background: rgba(0, 245, 212, 0.14); color: var(--accent); border: 1px solid rgba(0, 245, 212, 0.35); }
-    .pill-blue { background: rgba(56, 189, 248, 0.14); color: var(--accent-2); border: 1px solid rgba(56, 189, 248, 0.35); }
-    .pill-amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
-    .pill-purple { background: rgba(168, 85, 247, 0.16); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4); }
+    .b-cyan { background: rgba(34, 211, 238, 0.12); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.28); }
+    .b-indigo { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.32); }
+    .b-amber { background: rgba(245, 158, 11, 0.14); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .b-green { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
 
-    ul.clean-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    ul.clean-list li {
+    ul.points { list-style: none; display: flex; flex-direction: column; gap: 11px; }
+    ul.points li {
       position: relative;
       padding-left: 18px;
-      font-size: clamp(0.88rem, 1.15vw, 1.04rem);
-      line-height: 1.5;
-      color: #e2e8f0;
+      font-size: clamp(0.9rem, 1.15vw, 1.02rem);
+      line-height: 1.52;
+      color: #cbd5e1;
     }
-    ul.clean-list li::before {
-      content: "▸";
+    ul.points li strong { color: #ffffff; font-weight: 600; }
+    ul.points li::before {
+      content: "";
       position: absolute;
       left: 0;
-      color: var(--accent);
-      font-weight: 700;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
     }
 
-    .highlight-bar {
+    .callout {
       margin-top: 18px;
-      padding: 14px 20px;
+      padding: 14px 18px;
       border-radius: 14px;
-      background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(0, 245, 212, 0.08));
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      border-left: 4px solid var(--amber);
-      font-size: clamp(0.86rem, 1.1vw, 1rem);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-left: 3px solid var(--accent-3);
+      font-size: clamp(0.88rem, 1.1vw, 0.98rem);
       color: #fef3c7;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      line-height: 1.5;
+    }
+    .callout.cyan {
+      background: rgba(34, 211, 238, 0.07);
+      border-color: rgba(34, 211, 238, 0.25);
+      border-left-color: var(--accent);
+      color: #e0f2fe;
     }
 
-    /* Code Windows */
-    .code-box {
-      background: rgba(5, 9, 20, 0.92);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 14px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .code-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 14px;
-      background: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .dots { display: flex; gap: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .dot.r { background: #ef4444; }
-    .dot.y { background: #f59e0b; }
-    .dot.g { background: #10b981; }
-
-    pre {
-      padding: 13px 16px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.75rem, 0.95vw, 0.88rem);
-      line-height: 1.55;
-      color: #e2e8f0;
-      overflow-x: auto;
-      user-select: text;
-    }
-    .kw { color: #c084fc; font-weight: 600; }
-    .fn { color: #38bdf8; }
-    .str { color: #34d399; }
-    .num { color: #fbbf24; }
-    .cmt { color: #64748b; font-style: italic; }
-
-    /* Interactive Controls */
-    .run-btn {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #030712;
-      border: none;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.72rem, 0.9vw, 0.8rem);
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease), box-shadow 0.2s ease;
-    }
-    .run-btn:hover {
-      transform: translateY(-2px) scale(1.04);
-      box-shadow: 0 0 20px rgba(0, 245, 212, 0.55);
-    }
-    .run-btn.secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .terminal-out {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(0, 245, 212, 0.07);
-      border: 1px dashed rgba(0, 245, 212, 0.38);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.76rem, 0.95vw, 0.86rem);
-      color: var(--accent);
-      min-height: 38px;
-      display: flex;
-      align-items: center;
-    }
-
-    /* Tables */
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: clamp(0.8rem, 1vw, 0.94rem); }
-    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-    th {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--accent);
-      background: rgba(0, 245, 212, 0.07);
-    }
-    td code {
-      font-family: 'JetBrains Mono', monospace;
-      color: #93c5fd;
-      background: rgba(56, 189, 248, 0.12);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.84em;
-    }
-
-    /* Slide 1 Hero */
-    .hero-wrap {
+    /* Hero Slide 1 */
+    .hero-grid {
       display: grid;
       grid-template-columns: 1.25fr 0.75fr;
       align-items: center;
       gap: clamp(24px, 4vw, 56px);
     }
-    .holo-core {
-      width: clamp(190px, 24vw, 310px);
-      height: clamp(190px, 24vw, 310px);
+    .hero-sub {
+      font-size: clamp(1.1rem, 2vw, 1.55rem);
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 10px;
+    }
+    .hero-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .hero-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+    }
+
+    /* Sleek 3D Floating Emblem */
+    .emblem-box {
+      width: clamp(180px, 22vw, 280px);
+      height: clamp(180px, 22vw, 280px);
       margin: auto;
-      border-radius: 50%;
-      position: relative;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.14), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 60px rgba(34, 211, 238, 0.14);
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 35% 35%, rgba(0, 245, 212, 0.24), rgba(3, 6, 15, 0.92) 72%);
-      border: 2px solid rgba(0, 245, 212, 0.5);
-      box-shadow: 0 0 80px rgba(0, 245, 212, 0.24), inset 0 0 45px rgba(56, 189, 248, 0.3);
-      animation: heroFloat 5s ease-in-out infinite;
+      position: relative;
+      animation: floatEmblem 5.5s ease-in-out infinite;
     }
-    .holo-core::before, .holo-core::after {
-      content: "";
+    .emblem-box::after {
+      content: "C99 / C11";
       position: absolute;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(56, 189, 248, 0.5);
-    }
-    .holo-core::before { inset: -18px; animation: spin 18s linear infinite; }
-    .holo-core::after { inset: -34px; border-color: rgba(251, 191, 36, 0.35); animation: spin 26s linear infinite reverse; }
-    .holo-text {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(2.8rem, 4.8vw, 4.6rem);
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 32px var(--accent);
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .hero-tag {
+      bottom: 18px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.76rem, 1vw, 0.88rem);
-      padding: 8px 16px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--muted);
+    }
+    .emblem-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(3rem, 5vw, 4.6rem);
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 0 32px rgba(34, 211, 238, 0.55);
+    }
+    @keyframes floatEmblem {
+      0%, 100% { transform: translateY(0) rotate(-1deg); }
+      50% { transform: translateY(-12px) rotate(1deg); }
     }
 
-    /* Step & Simulator Cards */
-    .step-item {
-      padding: 11px 14px;
+    /* Code Editor Window */
+    .code-win {
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span { width: 9px; height: 9px; border-radius: 50%; }
+    .win-dots span:nth-child(1) { background: #ef4444; }
+    .win-dots span:nth-child(2) { background: #f59e0b; }
+    .win-dots span:nth-child(3) { background: #10b981; }
+
+    pre {
+      padding: 14px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(0.76rem, 0.95vw, 0.86rem);
+      line-height: 1.55;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+    .kw { color: #c084fc; }
+    .fn { color: #38bdf8; }
+    .str { color: #34d399; }
+    .num { color: #fbbf24; }
+    .cmt { color: #64748b; font-style: italic; }
+
+    /* Interactive Buttons & Terminal */
+    .btn-run {
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: #030712;
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+    }
+    .btn-run:hover { transform: translateY(-1px); box-shadow: 0 0 18px rgba(34, 211, 238, 0.45); }
+    .btn-run.ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+    }
+
+    .term {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.06);
+      border: 1px dashed rgba(34, 211, 238, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #67e8f9;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Steps, Simulator & Takeaways */
+    .step-row {
+      padding: 12px 14px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       margin-bottom: 10px;
     }
-    .step-item:last-child { margin-bottom: 0; }
-    .step-title { font-weight: 700; color: var(--accent); font-size: 0.94rem; margin-bottom: 3px; }
+    .step-row:last-child { margin-bottom: 0; }
+    .step-row h4 { font-size: 0.92rem; color: #fff; margin-bottom: 4px; }
+    .step-row code { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: var(--accent); }
+    .step-row p { font-size: 0.84rem; color: var(--muted); margin-top: 4px; }
 
-    .sim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-    .sim-box {
-      background: rgba(5, 9, 20, 0.92);
-      border: 1px solid rgba(0, 245, 212, 0.28);
+    .sim-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+    .sim-tile {
+      background: #070b14;
+      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px;
+      padding: 12px 8px;
       text-align: center;
     }
-    .sim-label { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
-    .sim-val { font-family: 'Orbitron', sans-serif; font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 800; color: var(--accent); margin-top: 2px; }
+    .sim-tile small { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--muted); }
+    .sim-tile div { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-top: 2px; }
 
     .takeaway {
       display: flex;
-      align-items: flex-start;
       gap: 14px;
-      padding: 13px;
+      align-items: flex-start;
+      padding: 13px 14px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
       margin-bottom: 10px;
+      font-size: 0.94rem;
+      color: #cbd5e1;
+      line-height: 1.48;
     }
-    .takeaway-num { font-family: 'Orbitron', sans-serif; font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+    .takeaway:last-child { margin-bottom: 0; }
+    .takeaway span {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+    }
 
-    /* Floating Side Arrow Buttons (Digital Board & Laptop) */
-    .side-nav {
+    /* Clean Tables */
+    .table-scroll { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: clamp(0.82rem, 1vw, 0.92rem); }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    td code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Side Arrows (Laptop & Digital Board) */
+    .side-arrow {
       position: fixed;
       top: 50%;
       transform: translateY(-50%);
-      z-index: 55;
-      width: 52px;
-      height: 52px;
+      z-index: 45;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: rgba(8, 14, 28, 0.78);
-      border: 1.5px solid rgba(0, 245, 212, 0.4);
-      color: var(--accent);
-      font-size: 1.35rem;
+      background: rgba(15, 21, 36, 0.78);
+      border: 1px solid var(--border-hi);
+      color: #fff;
+      font-size: 1.15rem;
       display: grid;
       place-items: center;
       cursor: pointer;
-      backdrop-filter: blur(14px);
-      transition: all 0.25s var(--ease);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+      transition: all 0.22s var(--ease);
     }
-    .side-nav:hover:not(:disabled) {
+    .side-arrow:hover:not(:disabled) {
       background: var(--accent);
-      color: #03060f;
-      transform: translateY(-50%) scale(1.12);
-      box-shadow: 0 0 26px rgba(0, 245, 212, 0.6);
+      color: #030712;
+      border-color: var(--accent);
+      transform: translateY(-50%) scale(1.08);
     }
-    .side-nav:disabled { opacity: 0.22; cursor: not-allowed; }
-    .side-prev { left: 18px; }
-    .side-next { right: 18px; }
+    .side-arrow:disabled { opacity: 0.2; cursor: not-allowed; }
+    .side-arrow.prev { left: 18px; }
+    .side-arrow.next { right: 18px; }
 
-    /* Bottom Pro Command Dock */
-    .hud-dock {
+    /* Bottom Dock */
+    .dock {
       position: fixed;
       bottom: 16px;
       left: 50%;
@@ -583,643 +549,567 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(6, 11, 24, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(10, 14, 26, 0.88);
+      border: 1px solid var(--border-hi);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
       max-width: 96vw;
     }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 8px 15px;
-      border-radius: 999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.72rem, 0.9vw, 0.82rem);
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .nav-btn:hover:not(:disabled) {
-      background: var(--accent);
-      color: #03060f;
-      border-color: var(--accent);
-      box-shadow: 0 0 16px rgba(0, 245, 212, 0.5);
-    }
-    .nav-btn:disabled { opacity: 0.28; cursor: not-allowed; }
-
-    .slide-pills { display: flex; align-items: center; gap: 6px; }
-    .s-pill {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--muted);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.25s var(--ease);
-      display: grid;
-      place-items: center;
-    }
-    .s-pill:hover { border-color: var(--accent); color: #fff; }
-    .s-pill.active {
-      background: var(--accent);
-      colorsor: pointer;
-      transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s ease;
-    }
-    .run-btn:hover {
-      transform: translateY(-1px) scale(1.04);
-      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
-    }
-    .run-btn.secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .terminal-out {
-      margin-top: 10px;
-      padding: 9px 13px;
-      border-radius: 10px;
-      background: rgba(0, 245, 212, 0.06);
-      border: 1px dashed rgba(0, 245, 212, 0.35);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      color: var(--cyan);
-      min-height: 36px;
-      display: flex;
-      align-items: center;
-    }
-
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 9px 11px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
-    th {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      color: var(--cyan);
-      background: rgba(0, 245, 212, 0.06);
-    }
-    td code {
-      font-family: 'JetBrains Mono', monospace;
-      color: #93c5fd;
-      background: rgba(56, 189, 248, 0.12);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.8rem;
-    }
-
-    /* Hero Slide 1 */
-    .hero-wrap {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      align-items: center;
-      gap: 40px;
-    }
-    .orb-3d {
-      width: 280px;
-      height: 280px;
-      margin: auto;
-      border-radius: 50%;
-      position: relative;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle at 35% 35%, rgba(0, 245, 212, 0.22), rgba(4, 7, 17, 0.9) 72%);
-      border: 1.5px solid rgba(0, 245, 212, 0.45);
-      box-shadow: 0 0 70px rgba(0, 245, 212, 0.18), inset 0 0 40px rgba(56, 189, 248, 0.25);
-      animation: float3d 5s ease-in-out infinite;
-    }
-    .orb-3d::before, .orb-3d::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      border: 1.5px dashed rgba(56, 189, 248, 0.45);
-    }
-    .orb-3d::before { inset: -18px; animation: spin 20s linear infinite; }
-    .orb-3d::after { inset: -34px; border-color: rgba(251, 191, 36, 0.3); animation: spin 28s linear infinite reverse; }
-    .orb-core {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 4.2rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 30px var(--cyan);
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes float3d { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-
-    .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-    .hero-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.82rem;
-      padding: 7px 14px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    /* Step & Simulator Elements */
-    .step-item {
-      padding: 11px 13px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 10px;
-    }
-    .step-item:last-child { margin-bottom: 0; }
-    .step-title { font-weight: 700; color: var(--cyan); font-size: 0.92rem; margin-bottom: 3px; }
-
-    .sim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-    .sim-box {
-      background: rgba(6, 11, 22, 0.9);
-      border: 1px solid rgba(0, 245, 212, 0.25);
-      border-radius: 12px;
-      padding: 10px;
-      text-align: center;
-    }
-    .sim-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); }
-    .sim-val { font-family: 'Orbitron', sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--cyan); margin-top: 2px; }
-
-    .takeaway {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 13px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 11px;
-    }
-    .takeaway-num { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--cyan); }
-
-    /* Floating Side Arrow Buttons */
-    .side-nav {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 45;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(12, 19, 36, 0.78);
-      border: 1px solid rgba(0, 245, 212, 0.35);
-      color: var(--cyan);
-      font-size: 1.3rem;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      backdrop-filter: blur(12px);
-      transition: all 0.25s var(--ease-out-expo);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    }
-    .side-nav:hover:not(:disabled) {
-      background: var(--cyan);
-      color: #030712;
-      transform: translateY(-50%) scale(1.1);
-      box-shadow: 0 0 22px rgba(0, 245, 212, 0.55);
-    }
-    .side-nav:disabled { opacity: 0.25; cursor: not-allowed; }
-    .side-prev { left: 18px; }
-    .side-next { right: 18px; }
-
-    /* Bottom Pro Command Dock */
-    .hud-dock {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(8, 14, 28, 0.88);
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
-      max-width: 96vw;
-    }
-
-    .nav-btn {
+    .dock-btn {
       background: rgba(255, 255, 255, 0.07);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
       padding: 7px 14px;
       border-radius: 999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
       white-space: nowrap;
     }
-    .nav-btn:hover:not(:disabled) {
-      background: var(--cyan);
+    .dock-btn:hover:not(:disabled) {
+      background: var(--accent);
       color: #030712;
-      border-color: var(--cyan);
+      border-color: var(--accent);
     }
-    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .dock-btn:disabled { opacity: 0.28; cursor: not-allowed; }
 
-    .slide-pills {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .s-pill {
+    .slide-nums { display: flex; align-items: center; gap: 5px; }
+    .num-btn {
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--muted);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.25s var(--ease-out-expo);
+      transition: all 0.2s ease;
       display: grid;
       place-items: center;
     }
-    .s-pill:hover { border-color: var(--cyan); color: #fff; }
-    .s-pill.active {
-      background: var(--cyan);
+    .num-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .num-btn.active {
+      background: var(--accent);
       color: #030712;
-      border-color: var(--cyan);
-      box-shadow: 0 0 14px rgba(0, 245, 212, 0.6);
-      transform: scale(1.1);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
     }
 
+    /* Responsive Breakpoints */
     @media (max-width: 960px) {
-      .slide { padding: 56px 20px 104px; justify-content: flex-start; }
-      .grid-2, .hero-wrap { grid-template-columns: 1fr; }
+      .grid-2, .hero-grid { grid-template-columns: 1fr; }
       .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .side-nav { display: none; }
-      .orb-3d { width: 170px; height: 170px; }
-      .orb-core { font-size: 2.8rem; }
-      .s-pill { width: 24px; height: 24px; font-size: 0.68rem; }
+      .side-arrow { display: none; }
+      .slide { padding: 68px 18px 92px; }
+    }
+    @media (max-width: 560px) {
+      .slide-nums { gap: 3px; }
+      .num-btn { width: 23px; height: 23px; font-size: 0.68rem; }
+      .dock-btn { padding: 6px 10px; font-size: 0.74rem; }
+      .hide-xs { display: none; }
     }
   </style>
 </head>
 <body>
-  <canvas id="tech-canvas"></canvas>
-  <div class="vignette"></div>
+  <div class="ambient">
+    <div class="aurora aurora-1" id="a1"></div>
+    <div class="aurora aurora-2" id="a2"></div>
+    <div class="aurora aurora-3" id="a3"></div>
+  </div>
+  <div class="dot-grid"></div>
   <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
 
-  <div class="top-badge">
-    <span class="live-dot"></span>
-    <span id="top-counter">SLIDE 01 / 08</span>
-  </div>
+  <header class="topbar">
+    <div class="topbar-chip">
+      <span class="status-dot"></span>
+      <span><strong>C PROGRAMMING</strong> <span class="hide-xs">• Functions &amp; Scope</span></span>
+    </div>
+    <div class="topbar-chip" id="top-counter"><strong>01</strong> / 08</div>
+  </header>
 
-  <!-- Floating Side Prev/Next -->
-  <button class="side-nav side-prev" id="side-prev" onclick="prevSlide()" aria-label="Previous Slide">❮</button>
-  <button class="side-nav side-next" id="side-next" onclick="nextSlide()" aria-label="Next Slide">❯</button>
+  <button class="side-arrow prev" id="side-prev" onclick="prevSlide()" aria-label="Previous">❮</button>
+  <button class="side-arrow next" id="side-next" onclick="nextSlide()" aria-label="Next">❯</button>
 
   <main class="stage">
 
     <!-- SLIDE 1 -->
-    <section class="slide active" data-slide="1">
-      <div class="hero-wrap">
-        <div class="anim">
-          <div class="eyebrow">First-Year Engineering • Computer Science</div>
-          <h1>FUNCTIONS IN C</h1>
-          <h2 style="margin-top: 10px; color: var(--amber); font-weight: 600;">Scope and Types of Functions</h2>
-          <p class="subtitle" style="margin-top: 12px;">
-            A clear guide to variable visibility, storage duration, library functions and user-defined functions.
+    <section class="slide active">
+      <div class="slide-wrap hero-grid">
+        <div class="stagger">
+          <div class="kicker">First-Year Engineering • Computer Science</div>
+          <h1>Functions in C</h1>
+          <div class="hero-sub">Scope and Types of Functions</div>
+          <p class="lead" style="margin-top: 12px;">
+            A clear guide to variable visibility, storage duration, library functions, and user-defined functions.
           </p>
-          <div class="hero-tags">
-            <span class="hero-tag">⚡ Modular</span>
-            <span class="hero-tag">♻️ Reusable</span>
-            <span class="hero-tag">🛠️ Maintainable</span>
-            <span class="hero-tag" style="border-color: var(--cyan); color: var(--cyan);">8 SLIDES • INTERACTIVE</span>
+          <div class="hero-pills">
+            <span class="hero-pill">Modular</span>
+            <span class="hero-pill">Reusable</span>
+            <span class="hero-pill">Maintainable</span>
+            <span class="hero-pill" style="border-color: rgba(34,211,238,0.4); color: #67e8f9;">8 Interactive Slides</span>
           </div>
         </div>
-        <div class="anim">
-          <div class="orb-3d"><div class="orb-core">C{}</div></div>
+        <div class="stagger">
+          <div class="emblem-box"><div class="emblem-code">C{}</div></div>
         </div>
       </div>
     </section>
 
     <!-- SLIDE 2 -->
-    <section class="slide next-slide" data-slide="2">
-      <div class="eyebrow anim">02 / Fundamentals</div>
-      <h2 class="anim">Introduction to Functions in C</h2>
-      <p class="subtitle anim">A function packages a task into a named unit that can be called when needed.</p>
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">02 / Fundamentals</div>
+        <h2 class="stagger">Introduction to Functions in C</h2>
+        <p class="lead stagger">A function packages a task into a named unit that can be called whenever needed.</p>
 
-      <div class="grid-2 anim">
-        <div class="card tilt-card">
-          <span class="pill pill-cyan">What &amp; Why</span>
-          <ul class="clean-list">
-            <li>A function is a named block of C statements designed to perform a specific task.</li>
-            <li><strong>Modularity:</strong> Divide a large problem into smaller, manageable tasks.</li>
-            <li><strong>Reusability:</strong> Write a task once and call it from different places.</li>
-            <li><strong>Readability &amp; Testing:</strong> Focused functions are easier to understand, test, debug, and maintain.</li>
-            <li><strong>Structure:</strong> Return type, fund: rgba(59, 130, 246, 0.12);
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-size: 0.82rem;
-    }
-
-    /* Slide 1 Hero */
-    .hero-wrap {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      align-items: center;
-      gap: 40px;
-    }
-    .portal-ring {
-      width: 290px;
-      height: 290px;
-      margin: auto;
-      border-radius: 50%;
-      position: relative;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle, rgba(0, 245, 212, 0.18) 0%, rgba(3, 7, 18, 0) 70%);
-      box-shadow: 0 0 60px rgba(0, 245, 212, 0.2), inset 0 0 40px rgba(59, 130, 246, 0.35);
-      border: 2px solid rgba(0, 245, 212, 0.45);
-      animation: pulsePortal 4s ease-in-out infinite;
-    }
-    .portal-ring::after {
-      content: "";
-      position: absolute;
-      inset: -16px;
-      border-radius: 50%;
-      border: 2px dashed rgba(251, 191, 36, 0.55);
-      animation: spin 18s linear infinite;
-    }
-    .portal-core {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 4.5rem;
-      font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 28px var(--cyan);
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @keyframes pulsePortal {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.05); }
-    }
-
-    .hero-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 28px;
-    }
-    .hero-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      padding: 8px 16px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
-    }
-
-    /* Step badges */
-    .step-item {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 12px;
-    }
-    .step-item:last-child { margin-bottom: 0; }
-    .step-title {
-      font-weight: 700;
-      color: var(--cyan);
-      margin-bottom: 4px;
-      font-size: 0.95rem;
-    }
-
-    /* Simulator Boxes on Slide 4 */
-    .sim-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin: 14px 0;
-    }
-    .sim-box {
-      background: rgba(7, 13, 25, 0.9);
-      border: 1px solid rgba(0, 245, 212, 0.3);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-    .sim-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-    .sim-val {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--cyan);
-      margin-top: 4px;
-    }
-
-    /* Takeaway cards */
-    .takeaway {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 12px;
-    }
-    .takeaway-num {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 1.35rem;
-      font-weight: 900;
-      color: var(--cyan);
-      line-height: 1;
-    }
-
-    /* Bottom HUD Dock */
-    .hud-dock {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 10px 20px;
-      border-radius: 999px;
-      background: rgba(7, 13, 25, 0.85);
-      border: 1px solid rgba(0, 245, 212, 0.3);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    .nav-btn {
-      background: rgba(255, 255, 255, 0.06);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .nav-btn:hover {
-      background: var(--cyan);
-      color: #030712;
-      border-color: var(--cyan);
-    }
-
-    .slide-counter {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 0.88rem;
-      color: var(--cyan);
-      min-width: 62px;
-      text-align: center;
-    }
-
-    .dots-nav {
-      display: flex;
-      gap: 7px;
-    }
-    .dot-nav {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-    .dot-nav.active {
-      width: 24px;
-      border-radius: 99px;
-      background: var(--cyan);
-      box-shadow: 0 0 10px var(--cyan);
-    }
-
-    @media (max-width: 900px) {
-      .slide { padding: 26px 20px 96px; justify-content: flex-start; }
-      .grid-2, .hero-wrap { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
-      .portal-ring { width: 180px; height: 180px; }
-      .portal-core { font-size: 3rem; }
-      .dots-nav { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="bg-canvas"></canvas>
-  <div class="glow-orb orb-1"></div>
-  <div class="glow-orb orb-2"></div>
-  <div class="glow-orb orb-3"></div>
-
-  <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-
-  <main class="stage">
-
-    <!-- SLIDE 1: TITLE -->
-    <section class="slide active" data-slide="1">
-      <div class="hero-wrap">
-        <div>
-          <div class="eyebrow">First-Year Engineering • Computer Science</div>
-          <h1>FUNCTIONS IN C</h1>
-          <h2 style="margin-top: 12px; color: var(--amber); font-weight: 600;">Scope and Types of Functions</h2>
-          <p class="subtitle" style="margin-top: 14px;">
-            A clear guide to variable visibility, storage duration, library functions and user-defined functions.
-          </p>
-          <div class="hero-tags">
-            <span class="hero-tag">⚡ Modular</span>
-            <span class="hero-tag">♻️ Reusable</span>
-            <span class="hero-tag">🛠️ Maintainable</span>
-            <span class="hero-tag" style="border-color: var(--cyan); color: var(--cyan);">8 SLIDES • C PROGRAMMING</span>
+        <div class="grid-2 stagger">
+          <div class="card">
+            <span class="badge b-cyan">What &amp; Why</span>
+            <ul class="points">
+              <li>A function is a named block of C statements designed to perform a specific task.</li>
+              <li><strong>Modularity:</strong> Divide a large problem into smaller, manageable tasks.</li>
+              <li><strong>Reusability:</strong> Write a task once and call it from different places.</li>
+              <li><strong>Readability &amp; Testing:</strong> Focused functions are easier to understand, test, debug, and maintain.</li>
+              <li><strong>Structure:</strong> Return type, function name, optional parameter list, and body.</li>
+            </ul>
           </div>
-        </div>
-        <div class="portal-ring">
-          <div class="portal-core">C{}</div>
-        </div>
-      </div>
-    </section>
 
-    <!-- SLIDE 2: INTRODUCTION -->
-    <section class="slide" data-slide="2">
-      <div class="eyebrow">02 / Fundamentals</div>
-      <h2>Introduction to Functions in C</h2>
-      <p class="subtitle">A function packages a task into a named unit that can be called when needed.</p>
-
-      <div class="grid-2">
-        <div class="card">
-          <span class="pill pill-cyan">What &amp; Why</span>
-          <ul class="clean-list">
-            <li>A function is a named block of C statements designed to perform a specific task.</li>
-            <li><strong>Modularity:</strong> Divide a large problem into smaller, manageable tasks.</li>
-            <li><strong>Reusability:</strong> Write a task once and call it from different places.</li>
-            <li><strong>Readability &amp; Testing:</strong> Focused functions are easier to understand, test, debug, and maintain.</li>
-            <li><strong>Anatomy:</strong> Return type, function name, optional parameter list, and body.</li>
-          </ul>
-        </div>
-
-        <div class="card">
-          <span class="pill pill-blue">Three Key Parts</span>
-          <div class="step-item">
-            <div class="step-title">1. Declaration / Prototype</div>
-            <code style="font-family:'JetBrains Mono'; color:#fbbf24;">int add(int, int);</code>
-            <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Informs the compiler of the name, return type, and parameter types.</p>
-          </div>
-          <div class="step-item">
-            <div class="step-title">2. Definition</div>
-            <code style="font-family:'JetBrains Mono'; color:#34d399;">int add(int a, int b) { return a + b; }</code>
-            <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">General form: <code>return_type name(params) { statements; }</code></p>
-          </div>
-          <div class="step-item">
-            <div class="step-title">3. Function Call</div>
-            <code style="font-family:'JetBrains Mono'; color:#38bdf8;">int total = add(5, 3);</code>
-            <p style="font-size:0.86rem; color:var(--muted); margin-top:4px;">Calls the function; returned value is stored in <code>total</code>.</p>
+          <div class="card">
+            <span class="badge b-indigo">Three Key Parts</span>
+            <div class="step-row">
+              <h4>1. Declaration / Prototype</h4>
+              <code>int add(int, int);</code>
+              <p>Informs the compiler of the function name, return type, and parameter types.</p>
+            </div>
+            <div class="step-row">
+              <h4>2. Definition</h4>
+              <code>int add(int a, int b) { return a + b; }</code>
+              <p>General form: <code>return_type name(parameter_list) { statements; }</code></p>
+            </div>
+            <div class="step-row">
+              <h4>3. Function Call</h4>
+              <code>int total = add(5, 3);</code>
+              <p>Calls the function; the returned value is stored in <code>total</code>.</p>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SLIDE 3: SCOPE OVERVIEW -->
-    <section class="slide" data-slide="3">
-      <div class="eyebrow">03 / Visibility &amp; Lifetime</div>
-      <h2>Scope of Variables: Overview</h2>
-      <p class="subtitle">Scope tells where a name can be used; lifetime tells how long its object exists.</p>
+    <!-- SLIDE 3 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">03 / Visibility &amp; Lifetime</div>
+        <h2 class="stagger">Scope of Variables: Overview</h2>
+        <p class="lead stagger">Scope tells where a name can be used; lifetime tells how long its object exists in memory.</p>
 
-      <div class="grid-2">
-        <div class="card">
-          <span class="pill pill-cyan">Local / Block Scope</span>
-          <h3>Declared inside a function or block</h3>
-          <ul class="clean-list">
-            <li>Visible from its declaration to the end of the enclosing block <code>{ }</code>.</li>
-            <li>A typical local automatic variable exists only while execution is inside that block.</li>
-            <li>Two different functions can use the same local variable name; they are separate objects in memory.</li>
-          </ul>
+        <div class="grid-2 stagger">
+          <div class="card">
+            <span class="badge b-cyan">Local / Block Scope</span>
+            <h3 style="margin-bottom: 12px; font-size: 1.12rem;">Declared inside a function or block</h3>
+            <ul class="points">
+              <li>Visible from its declaration to the end of the enclosing block <code>{ }</code>.</li>
+              <li>A typical local automatic variable exists only while execution is inside that block.</li>
+              <li>Two different functions may use the same local name; they are separate objects.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="badge b-indigo">Global / File Scope</span>
+            <h3 style="margin-bottom: 12px; font-size: 1.12rem;">Declared outside all functions</h3>
+            <ul class="points">
+              <li>Has file scope: visible from its declaration to the end of that source file.</li>
+              <li>A global object has static storage duration and exists for the entire program run.</li>
+              <li>Use global variables sparingly because many functions can depend on shared state.</li>
+            </ul>
+          </div>
         </div>
 
-        <div class="card">
-          <span class="pill pill-blue">Global / File Scope</span>
-          <h3>Declared outside all functions</h3>
-          <ul class="clean-list">
-            <li>Has file scope: visible from its declaration to the end of that source file.</li>
-            <li>A global object has static storage duration and exists for the entire program run.</li>
-            <li>Use global variables sparingly because many functions can depend on shared state.</li>
-          </ul>
+        <div class="callout stagger">
+          <strong>Important:</strong> Scope and lifetime are different. A <strong>static local variable</strong> has block scope, but retains its value throughout the entire program run.
         </div>
       </div>
+    </section>
 
-      <div class="highlight-bar">
-        <span class="pill pill-amber" style="m
+    <!-- SLIDE 4 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">04 / Live Memory Demo</div>
+        <h2 class="stagger">Local, Global and Static Variables</h2>
+        <p class="lead stagger">A single program demonstrates visibility and persistence across repeated function calls.</p>
+
+        <div class="grid-2 stagger">
+          <div class="code-win" style="margin-top: 0;">
+            <div class="code-bar">
+              <div class="win-dots"><span></span><span></span><span></span></div>
+              <span>scope_demo.c</span>
+            </div>
+            <pre><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+
+<span class="kw">int</span> visits = <span class="num">0</span>; <span class="cmt">// global: file scope</span>
+
+<span class="kw">void</span> <span class="fn">countCalls</span>(<span class="kw">void</span>) {
+    <span class="kw">int</span> local = <span class="num">1</span>;        <span class="cmt">// re-initialized each call</span>
+    <span class="kw">static int</span> saved = <span class="num">0</span>; <span class="cmt">// retains value across calls</span>
+    visits++;
+    saved++;
+    <span class="fn">printf</span>(<span class="str">"local=%d, saved=%d, visits=%d\n"</span>,
+           local, saved, visits);
+}
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">countCalls</span>();
+    <span class="fn">countCalls</span>();
+    <span class="fn">countCalls</span>();
+    <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span class="badge b-green" style="margin:0;">Interactive Simulator</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn-run" onclick="simCall()">▶ Call countCalls()</button>
+                <button class="btn-run ghost" onclick="simReset()">Reset</button>
+              </div>
+            </div>
+
+            <div class="sim-row">
+              <div class="sim-tile"><small>local</small><div id="v-local">0</div></div>
+              <div class="sim-tile"><small>static saved</small><div id="v-saved" style="color:#fcd34d;">0</div></div>
+              <div class="sim-tile"><small>global visits</small><div id="v-visits" style="color:#a5b4fc;">0</div></div>
+            </div>
+
+            <div class="term" id="sim-out" style="flex-direction:column; align-items:flex-start; min-height:74px; max-height:92px; overflow-y:auto;">
+              <span style="color:var(--muted);">Click "Call countCalls()" to inspect live output...</span>
+            </div>
+
+            <ul class="points" style="margin-top: 12px; gap: 7px;">
+              <li><strong>local</strong> resets to <code>1</code> every call; <strong>saved</strong> &amp; <strong>visits</strong> keep incrementing.</li>
+              <li>Output pattern: <code>1,1,1 → 1,2,2 → 1,3,3</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">05 / Classification</div>
+        <h2 class="stagger">Types of Functions in C</h2>
+        <p class="lead stagger">Functions are broadly classified as library (predefined) or user-defined.</p>
+
+        <div class="card stagger" style="margin-bottom: 16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="badge b-cyan" style="margin:0;">Library / Built-in Functions</span>
+            <span style="font-size:0.82rem; color:#fcd34d;">Include the matching header before calling</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr><th>Category</th><th>Examples</th><th>Header File</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Input / Output</td><td><code>printf()</code>, <code>scanf()</code>, <code>getchar()</code></td><td><code>&lt;stdio.h&gt;</code></td></tr>
+                <tr><td>Mathematical</td><td><code>sqrt()</code>, <code>pow()</code>, <code>ceil()</code></td><td><code>&lt;math.h&gt;</code></td></tr>
+                <tr><td>String Handling</td><td><code>strlen()</code>, <code>strcpy()</code>, <code>strcmp()</code></td><td><code>&lt;string.h&gt;</code></td></tr>
+                <tr><td>Character Handling</td><td><code>isalpha()</code>, <code>isdigit()</code>, <code>toupper()</code></td><td><code>&lt;ctype.h&gt;</code></td></tr>
+                <tr><td>General Utility</td><td><code>rand()</code>, <code>exit()</code>, <code>atoi()</code></td><td><code>&lt;stdlib.h&gt;</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-4 stagger">
+          <div class="card" style="padding:16px;">
+            <span class="badge b-cyan" style="margin-bottom:8px;">Type 1</span>
+            <div style="font-weight:600;">No Arguments</div>
+            <div style="font-size:0.84rem; color:var(--muted);">No Return Value</div>
+          </div>
+          <div class="card" style="padding:16px;">
+            <span class="badge b-indigo" style="margin-bottom:8px;">Type 2</span>
+            <div style="font-weight:600;">Arguments Passed</div>
+            <div style="font-size:0.84rem; color:var(--muted);">No Return Value</div>
+          </div>
+          <div class="card" style="padding:16px;">
+            <span class="badge b-amber" style="margin-bottom:8px;">Type 3</span>
+            <div style="font-weight:600;">No Arguments</div>
+            <div style="font-size:0.84rem; color:var(--muted);">Returns Value</div>
+          </div>
+          <div class="card" style="padding:16px;">
+            <span class="badge b-green" style="margin-bottom:8px;">Type 4</span>
+            <div style="font-weight:600;">Arguments Passed</div>
+            <div style="font-size:0.84rem; color:var(--muted);">Returns Value</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">06 / User-Defined Functions</div>
+        <h2 class="stagger">User-Defined Functions: Types 1 &amp; 2</h2>
+        <p class="lead stagger">Both forms perform an action and do not return a value to the caller (<code>void</code>).</p>
+
+        <div class="grid-2 stagger">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="badge b-cyan" style="margin:0;">Type 1 • No Args / No Return</span>
+              <button class="btn-run" onclick="runDemo('t1', 'Welcome to C!')">▶ Run</button>
+            </div>
+            <div class="code-win">
+              <pre><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">void</span> <span class="fn">greet</span>(<span class="kw">void</span>);
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">greet</span>();
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">void</span> <span class="fn">greet</span>(<span class="kw">void</span>) {
+    <span class="fn">printf</span>(<span class="str">"Welcome to C!"</span>);
+}</pre>
+            </div>
+            <div class="term" id="t1"><span style="color:var(--muted);">Click Run to see output...</span></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="badge b-indigo" style="margin:0;">Type 2 • Args / No Return</span>
+              <button class="btn-run" onclick="runDemo('t2', 'Sum = 8')">▶ Run</button>
+            </div>
+            <div class="code-win">
+              <pre><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">void</span> <span class="fn">showSum</span>(<span class="kw">int</span> a, <span class="kw">int</span> b);
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="fn">showSum</span>(<span class="num">5</span>, <span class="num">3</span>);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">void</span> <span class="fn">showSum</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="fn">printf</span>(<span class="str">"Sum = %d"</span>, a + b);
+}</pre>
+            </div>
+            <div class="term" id="t2"><span style="color:var(--muted);">Click Run to see output...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">07 / User-Defined Functions</div>
+        <h2 class="stagger">User-Defined Functions: Types 3 &amp; 4</h2>
+        <p class="lead stagger">These forms return a value that the calling code can store, print, or use in an expression.</p>
+
+        <div class="grid-2 stagger">
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="badge b-amber" style="margin:0;">Type 3 • No Args / Returns Value</span>
+              <button class="btn-run" onclick="runDemo('t3', 'Number = 10')">▶ Run</button>
+            </div>
+            <div class="code-win">
+              <pre><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">getNumber</span>(<span class="kw">void</span>);
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">int</span> n = <span class="fn">getNumber</span>();
+    <span class="fn">printf</span>(<span class="str">"Number = %d"</span>, n);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">int</span> <span class="fn">getNumber</span>(<span class="kw">void</span>) { <span class="kw">return</span> <span class="num">10</span>; }</pre>
+            </div>
+            <div class="term" id="t3"><span style="color:var(--muted);">Click Run to see output...</span></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="badge b-green" style="margin:0;">Type 4 • Args / Returns Value</span>
+              <button class="btn-run" onclick="runDemo('t4', 'Sum = 8')">▶ Run</button>
+            </div>
+            <div class="code-win">
+              <pre><span class="kw">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b);
+
+<span class="kw">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">int</span> total = <span class="fn">add</span>(<span class="num">5</span>, <span class="num">3</span>);
+    <span class="fn">printf</span>(<span class="str">"Sum = %d"</span>, total);
+    <span class="kw">return</span> <span class="num">0</span>;
+}
+
+<span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }</pre>
+            </div>
+            <div class="term" id="t4"><span style="color:var(--muted);">Click Run to see output...</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide is-next">
+      <div class="slide-wrap">
+        <div class="kicker stagger">08 / Wrap-Up</div>
+        <h2 class="stagger">Summary and Best Practices</h2>
+        <p class="lead stagger">A quick review of variable scope and the four common user-defined function forms.</p>
+
+        <div class="grid-2 stagger">
+          <div class="card">
+            <span class="badge b-cyan">Quick Comparison</span>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr><th>Concept</th><th>Scope / Input</th><th>Lifetime / Output</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Local</strong></td><td>Enclosing block</td><td>Usually block execution</td></tr>
+                  <tr><td><strong>Global</strong></td><td>File scope</td><td>Entire program run</td></tr>
+                  <tr><td><strong>Static Local</strong></td><td>Enclosing block</td><td>Entire program; value retained</td></tr>
+                  <tr><td><strong>Type 1</strong></td><td>No arguments</td><td>No return value</td></tr>
+                  <tr><td><strong>Type 2</strong></td><td>Arguments</td><td>No return value</td></tr>
+                  <tr><td><strong>Type 3</strong></td><td>No arguments</td><td>Returns a value</td></tr>
+                  <tr><td><strong>Type 4</strong></td><td>Arguments</td><td>Returns a value</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="badge b-amber">3 Key Takeaways</span>
+            <div class="takeaway"><span>01</span><div>Give each function <strong>one clear responsibility</strong> for cleaner debugging and modularity.</div></div>
+            <div class="takeaway"><span>02</span><div>Pass data through <strong>parameters and return values</strong> instead of relying unnecessarily on globals.</div></div>
+            <div class="takeaway"><span>03</span><div>Use <strong>meaningful names, prototypes</strong>, and suitable return types.</div></div>
+          </div>
+        </div>
+
+        <div class="callout cyan stagger">
+          <strong>Remember:</strong> Scope controls visibility; storage duration controls lifetime; arguments and return values define a function interface.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation Dock -->
+  <nav class="dock">
+    <button class="dock-btn" id="btn-prev" onclick="prevSlide()">← Prev</button>
+    <div class="slide-nums" id="slide-nums"></div>
+    <button class="dock-btn" id="btn-next" onclick="nextSlide()">Next →</button>
+    <button class="dock-btn hide-xs" onclick="toggleFS()" title="Fullscreen (F)">⛶</button>
+  </nav>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const total = slides.length;
+    let current = 0;
+
+    const themes = [
+      ['#22d3ee', '#6366f1'], ['#38bdf8', '#818cf8'],
+      ['#22d3ee', '#f59e0b'], ['#a855f7', '#22d3ee'],
+      ['#38bdf8', '#10b981'], ['#22d3ee', '#6366f1'],
+      ['#f59e0b', '#a855f7'], ['#10b981', '#22d3ee']
+    ];
+
+    const numsWrap = document.getElementById('slide-nums');
+    const progressFill = document.getElementById('progress-fill');
+    const topCounter = document.getElementById('top-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const sidePrev = document.getElementById('side-prev');
+    const sideNext = document.getElementById('side-next');
+    const a1 = document.getElementById('a1');
+    const a2 = document.getElementById('a2');
+
+    for (let i = 0; i < total; i++) {
+      const b = document.createElement('button');
+      b.className = 'num-btn' + (i === 0 ? ' active' : '');
+      b.textContent = i + 1;
+      b.onclick = () => goTo(i);
+      numsWrap.appendChild(b);
+    }
+
+    function render() {
+      slides.forEach((s, i) => {
+        s.classList.remove('active', 'is-prev', 'is-next');
+        if (i === current) { s.classList.add('active'); s.scrollTop = 0; }
+        else if (i < current) s.classList.add('is-prev');
+        else s.classList.add('is-next');
+      });
+
+      progressFill.style.width = `${((current + 1) / total) * 100}%`;
+      topCounter.innerHTML = `<strong>${String(current + 1).padStart(2, '0')}</strong> / ${String(total).padStart(2, '0')}`;
+      btnPrev.disabled = sidePrev.disabled = current === 0;
+      btnNext.disabled = sideNext.disabled = current === total - 1;
+
+      document.querySelectorAll('.num-btn').forEach((b, i) => b.classList.toggle('active', i === current));
+      a1.style.background = themes[current][0];
+      a2.style.background = themes[current][1];
+    }
+
+    function goTo(idx) {
+      if (idx < 0 || idx >= total || idx === current) return;
+      current = idx;
+      render();
+    }
+    function nextSlide() { goTo(current + 1); }
+    function prevSlide() { goTo(current - 1); }
+
+    function toggleFS() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      else if (e.key === 'ArrowLeft') prevSlide();
+      else if (e.key.toLowerCase() === 'f') toggleFS();
+      else if (e.key >= '1' && e.key <= '8') goTo(Number(e.key) - 1);
+    });
+
+    let startX = 0;
+    document.addEventListener('touchstart', e => startX = e.changedTouches[0].screenX, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dx = startX - e.changedTouches[0].screenX;
+      if (dx > 55) nextSlide();
+      if (dx < -55) prevSlide();
+    }, { passive: true });
+
+    // Live Simulators
+    let visits = 0, saved = 0;
+    function simCall() {
+      visits++; saved++;
+      document.getElementById('v-local').textContent = 1;
+      document.getElementById('v-saved').textContent = saved;
+      document.getElementById('v-visits').textContent = visits;
+      const out = document.getElementById('sim-out');
+      if (visits === 1) out.innerHTML = '';
+      const row = document.createElement('div');
+      row.textContent = `> Call #${visits}: local=1, saved=${saved}, visits=${visits}`;
+      out.appendChild(row);
+      out.scrollTop = out.scrollHeight;
+    }
+    function simReset() {
+      visits = 0; saved = 0;
+      document.getElementById('v-local').textContent = 0;
+      document.getElementById('v-saved').textContent = 0;
+      document.getElementById('v-visits').textContent = 0;
+      document.getElementById('sim-out').innerHTML = '<span style="color:var(--muted);">Reset complete. Click "Call countCalls()" to run again.</span>';
+    }
+    function runDemo(id, txt) {
+      document.getElementById(id).innerHTML = `<span>&gt; ${txt}</span>`;
+    }
+
+    render();
+  </script>
+</body>
+</html>
