@@ -1,356 +1,262 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>C-FUNCTIONS NEXUS — Editorial 3D Presentation</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    /* =========================================================
-       1. STUDIO LUXURY DESIGN SYSTEM (AXIONN / AWWWARDS STYLE)
-       ========================================================= */
-    :root {
-      --bg: #F5F5F7;
-      --surface: rgba(255, 255, 255, 0.78);
-      --surface-solid: #FFFFFF;
-      --ink: #111114;
-      --muted: #6E6E73;
-      --border: rgba(17, 17, 20, 0.09);
-      --border-strong: rgba(17, 17, 20, 0.18);
-      --dark-card: #0D0F14;
-      --accent: #0EA5E9;
-      --violet: #6366F1;
-      --emerald: #10B981;
-      --amber: #D97706;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Functions in C</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;500;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--ink:#121316;--mut:#666a73;--card:#ffffffb8;--line:#12131618;--acc:#4f46e5}
+body.dark{--bg:#08090d;--ink:#f4f5f7;--mut:#9ca1ad;--card:#161922c2;--line:#ffffff1c;--acc:#8b9cff}
+body.gold{--bg:#0d0a04;--ink:#fff7e3;--mut:#bcae8b;--card:#1d170ac7;--line:#ffd36b2e;--acc:#ffc94a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;height:100dvh;overflow:hidden;background:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 45%),var(--bg);color:var(--ink);font:500 15px/1.55 Manrope,sans-serif;transition:background-color .6s,color .6s}
+/* chrome rings and glass orbs */
+.scene{position:fixed;inset:0;perspective:900px;pointer-events:none;overflow:hidden}
+.ring{position:absolute;right:-90px;top:8%;width:min(56vw,520px);aspect-ratio:1;border-radius:50%;border:16px solid #c9ced8;border-color:#fff #8d939f #e8ebf0 #5d6370;box-shadow:inset 0 0 18px #0004,0 25px 50px #0002;animation:spin 16s linear infinite;opacity:.55;transition:transform 1s,right 1s}
+.ring.b{width:min(36vw,330px);right:auto;left:-70px;top:62%;border-width:8px;animation-direction:reverse;animation-duration:22s}
+.orb{position:absolute;border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff,#cfd6e655 45%,color-mix(in srgb,var(--acc) 55%,transparent));animation:float 7s ease-in-out infinite;opacity:.7}
+@keyframes spin{from{transform:rotateX(68deg) rotateY(-18deg) rotate(0)}to{transform:rotateX(68deg) rotateY(-18deg) rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-34px)}}
+/* slides */
+.slide{position:fixed;inset:0;overflow-y:auto;padding:36px 6vw 110px;display:flex;opacity:0;visibility:hidden;transform:perspective(1400px) translateX(60%) rotateY(-55deg) scale(.8);filter:blur(10px);transition:.95s cubic-bezier(.2,.9,.2,1)}
+.slide.prev{transform:perspective(1400px) translateX(-60%) rotateY(55deg) scale(.8)}
+.slide.on{opacity:1;visibility:visible;transform:none;filter:none}
+.in{margin:auto;width:100%;max-width:1100px}
+.on .in>*{animation:rise .8s both cubic-bezier(.2,.9,.2,1)}
+.on .in>:nth-child(2){animation-delay:.1s}.on .in>:nth-child(3){animation-delay:.2s}.on .in>:nth-child(4){animation-delay:.3s}
+@keyframes rise{from{opacity:0;transform:translateY(36px)}}
+h1{font-size:clamp(3rem,11vw,8rem);font-weight:300;letter-spacing:-.06em;line-height:1}
+h2{font-size:clamp(2rem,5vw,3.6rem);font-weight:300;letter-spacing:-.04em;line-height:1.1;margin-bottom:8px}
+h3{font-size:1.1rem;margin-bottom:8px}
+.sub{color:var(--mut);margin-bottom:22px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 18px 40px #0000000d;min-width:0;transition:transform .25s,box-shadow .25s}
+.card:hover{box-shadow:0 30px 60px #0003}
+ul{padding-left:18px}li{margin:6px 0}
+pre{background:#10121a;color:#dbe4ff;border-radius:14px;padding:14px;font:12.5px/1.55 'Fira Code',monospace;overflow-x:auto;margin-top:10px}
+code{font-family:'Fira Code',monospace;color:var(--acc);font-size:.9em}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0 18px}
+.team .card{animation:float 6s ease-in-out infinite}
+.team .card:nth-child(2){animation-delay:-1.5s}.team .card:nth-child(3){animation-delay:-3s}.team .card:nth-child(4){animation-delay:-4.5s}
+.team b{display:block}.team span,.prof{color:var(--mut)}
+.big{font-size:2.4rem;font-weight:300;color:var(--acc)}
+/* floating bar */
+.dock{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:7px;border-radius:99px;background:#121316e8;box-shadow:0 16px 40px #0006;z-index:9;animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{margin-bottom:6px}}
+.dock button{border:0;background:none;color:#fff;font:700 15px Manrope,sans-serif;min-width:40px;height:40px;border-radius:99px;cursor:pointer}
+.dock button:hover,.dock button:focus-visible{background:#ffffff2b}
+#num{color:#fff;font-size:13px;min-width:46px;text-align:center}
+#bar{position:fixed;top:0;left:0;height:3px;background:var(--acc);z-index:9;transition:width .7s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene">
+<div class="ring"></div><div class="ring b"></div>
+<div class="orb" style="width:90px;height:90px;left:8%;top:12%"></div>
+<div class="orb" style="width:48px;height:48px;right:14%;bottom:16%;animation-delay:-3s"></div>
+</div>
+<div id="bar"></div>
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+<section class="slide"><div class="in">
+<p class="sub">First-Year Engineering, C Programming</p>
+<h1>Functions in C</h1>
+<p class="sub">Scope and Types of Functions. Modular, reusable, maintainable.</p>
+<div><div class="team">
+<div class="card"><b>Saurabh Rupnar</b><span>Roll No. 07</span></div>
+<div class="card"><b>Ritesh Vhanamane</b><span>Roll No. 05</span></div>
+<div class="card"><b>Rohan Shrimangale</b><span>Roll No. 06</span></div>
+<div class="card"><b>Sagar Tonape</b><span>Roll No. 08</span></div>
+</div><p class="prof">Guided by <b>Professor Neha Chaudhary</b></p></div>
+</div></section>
 
-    html {
-      scroll-behavior: smooth;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+<section class="slide"><div class="in">
+<h2>Introduction to Functions</h2>
+<p class="sub">A function is a named block of code that does one job.</p>
+<div class="grid">
+<div class="card"><h3>What and why</h3><ul><li>Does one specific task.</li><li>Breaks a big program into small parts.</li><li>Write it once, use it many times.</li><li>Makes code easy to read and fix.</li></ul></div>
+<div class="card"><h3>Three key parts</h3>
+<pre>// 1. Declaration: tells compiler it exists
+int add(int, int);
 
-    body {
-      overflow-x: hidden;
-      background: var(--bg);
-    }
+// 2. Definition: does the work
+int add(int a, int b) { return a + b; }
 
-    /* =========================================================
-       2. FIXED 3D CHROME ORBITAL RING & GLASS SPHERE CANVAS
-       ========================================================= */
-    #orb-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 0;
-      pointer-events: none;
-    }
+// 3. Call: runs it and saves result
+int total = add(5, 3);</pre></div>
+</div>
+<p>General form: <code>return_type function_name(parameter_list) { statements; }</code></p>
+</div></section>
 
-    /* Subtle Studio Vignette */
-    .studio-glow {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.9), transparent 50%),
-        radial-gradient(circle at 80% 80%, rgba(226, 232, 240, 0.6), transparent 50%);
-    }
+<section class="slide"><div class="in">
+<h2>Scope of Variables</h2>
+<p class="sub">Scope = where you can use a variable. Lifetime = how long it stays.</p>
+<div class="grid">
+<div class="card"><h3>Local / Block</h3><ul><li>Declared inside a function or block.</li><li>Used only inside its block.</li><li>Usually removed when the block ends.</li><li>Same name in two functions means two different variables.</li></ul></div>
+<div class="card"><h3>Global / File</h3><ul><li>Declared outside all functions.</li><li>Used from its declaration to end of file.</li><li>Stays until the program ends.</li><li>Use few, because any function below can change it.</li></ul></div>
+</div>
+<div class="card"><b>Important:</b> A static local variable is used only inside its block, but keeps its value.</div>
+</div></section>
 
-    /* =========================================================
-       3. TOP EDITORIAL NAVIGATION BAR
-       ========================================================= */
-    .top-nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: 64px;
-      padding: 0 clamp(20px, 4vw, 56px);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 60;
-      background: rgba(245, 245, 247, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-    }
-    .brand-wordmark {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: 0.9rem;
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: var(--ink);
-    }
-    .nav-meta {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .nav-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--ink);
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.76rem;
-      font-weight: 600;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease), opacity 0.2s ease;
-    }
-    .nav-pill:hover { transform: translateY(-1px); opacity: 0.9; }
+<section class="slide"><div class="in">
+<h2>Local, Global and Static</h2>
+<p class="sub">See how values change when a function is called three times.</p>
+<div class="grid">
+<div class="card"><pre>#include &lt;stdio.h&gt;
+int visits = 0;            // global
 
-    /* Top Scroll Progress */
-    .scroll-line {
-      position: fixed;
-      top: 64px; left: 0;
-      height: 2px;
-      width: 0%;
-      background: var(--ink);
-      z-index: 65;
-      transition: width 0.15s ease-out;
-    }
+void countCalls(void) {
+    int local = 1;         // local
+    static int saved = 0;  // static
+    visits++;
+    saved++;
+    printf("local=%d, saved=%d, visits=%d\n",
+           local, saved, visits);
+}
 
-    /* =========================================================
-       4. EDITORIAL SECTIONS & REVEAL ANIMATIONS
-       ========================================================= */
-    main {
-      position: relative;
-      z-index: 10;
-    }
+int main(void) {
+    countCalls();
+    countCalls();
+    countCalls();
+    return 0;
+}</pre></div>
+<div class="card"><h3>How it works</h3><ul><li><code>local</code> starts at 1 on every call.</li><li><code>saved</code> keeps its old value.</li><li><code>visits</code> is global, so it is shared.</li></ul>
+<p class="big">1,1,1 → 1,2,2 → 1,3,3</p><p>Static changes how long a variable lasts, not where you can use it.</p></div>
+</div>
+</div></section>
 
-    section.panel {
-      min-height: 100vh;
-      padding: clamp(96px, 11vh, 128px) clamp(20px, 6vw, 88px) clamp(90px, 10vh, 120px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-    }
+<section class="slide"><div class="in">
+<h2>Types of Functions</h2>
+<p class="sub">Library (ready-made) and user-defined (written by you).</p>
+<div class="card" style="margin-bottom:16px"><table>
+<tr><th>Category</th><th>Examples</th><th>Header</th></tr>
+<tr><td>Input / output</td><td>printf(), scanf(), getchar()</td><td>stdio.h</td></tr>
+<tr><td>Mathematical</td><td>sqrt(), pow(), ceil()</td><td>math.h</td></tr>
+<tr><td>String</td><td>strlen(), strcpy(), strcmp()</td><td>string.h</td></tr>
+<tr><td>Character</td><td>isalpha(), isdigit(), toupper()</td><td>ctype.h</td></tr>
+<tr><td>General utility</td><td>rand(), exit(), atoi()</td><td>stdlib.h</td></tr></table></div>
+<div class="grid">
+<div class="card"><b>Type 1</b><br>No arguments, no return</div>
+<div class="card"><b>Type 2</b><br>Arguments, no return</div>
+<div class="card"><b>Type 3</b><br>No arguments, returns value</div>
+<div class="card"><b>Type 4</b><br>Arguments, returns value</div>
+</div>
+<p>Include the right header file before using a library function.</p>
+</div></section>
 
-    .wrap {
-      width: 100%;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+<section class="slide"><div class="in">
+<h2>Types 1 and 2</h2>
+<p class="sub">These two types do not return a value.</p>
+<div class="grid">
+<div class="card"><h3>Type 1: No arguments, no return</h3><p>Takes no input. It just does a task.</p><pre>#include &lt;stdio.h&gt;
+void greet(void);
 
-    .reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      transition: opacity 0.8s var(--ease), transform 0.85s var(--ease);
-    }
-    .reveal.in {
-      opacity: 1;
-      transform: translateY(0);
-    }
+int main(void) {
+    greet();
+    return 0;
+}
+void greet(void) {
+    printf("Welcome to C!");
+}</pre></div>
+<div class="card"><h3>Type 2: Arguments, no return</h3><p>Takes input, but sends nothing back.</p><pre>#include &lt;stdio.h&gt;
+void showSum(int a, int b);
 
-    /* Typography */
-    .kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+int main(void) {
+    showSum(5, 3);
+    return 0;
+}
+void showSum(int a, int b) {
+    printf("Sum = %d", a + b);
+}</pre></div>
+</div>
+<p><code>void</code> means the function returns nothing.</p>
+</div></section>
 
-    h1 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2.6rem, 6.2vw, 5.4rem);
-      font-weight: 600;
-      letter-spacing: -0.04em;
-      line-height: 1.02;
-      color: var(--ink);
-    }
+<section class="slide"><div class="in">
+<h2>Types 3 and 4</h2>
+<p class="sub">These two types return a value.</p>
+<div class="grid">
+<div class="card"><h3>Type 3: No arguments, returns value</h3><p>Takes no input, sends back a result.</p><pre>#include &lt;stdio.h&gt;
+int getNumber(void);
 
-    h2 {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(1.85rem, 3.8vw, 3.2rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.1;
-      color: var(--ink);
-      margin-bottom: 12px;
-    }
+int main(void) {
+    int n = getNumber();
+    printf("Number = %d", n);
+    return 0;
+}
+int getNumber(void) {
+    return 10;
+}</pre></div>
+<div class="card"><h3>Type 4: Arguments, returns value</h3><p>Takes input and sends back a result.</p><pre>#include &lt;stdio.h&gt;
+int add(int a, int b);
 
-    .lead {
-      font-size: clamp(0.98rem, 1.3vw, 1.16rem);
-      color: var(--muted);
-      line-height: 1.6;
-      max-width: 660px;
-      margin-bottom: 32px;
-    }
+int main(void) {
+    int total = add(5, 3);
+    printf("Sum = %d", total);
+    return 0;
+}
+int add(int a, int b) {
+    return a + b;
+}</pre></div>
+</div>
+<p>The returned value should match the return type (here <code>int</code>).</p>
+</div></section>
 
-    /* Hero Editorial Corners (Exact Video 00:01 Vibe) */
-    .hero-section {
-      justify-content: space-between;
-      min-height: 100vh;
-      padding-top: 108px;
-      padding-bottom: 84px;
-    }
-    .hero-top {
-      text-align: center;
-    }
-    .hero-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 240px;
-    }
-    .micro-copy {
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: var(--muted);
-      max-width: 240px;
-    }
-    .micro-copy strong { color: var(--ink); font-weight: 600; }
+<section class="slide"><div class="in">
+<h2>Summary and Best Practices</h2>
+<p class="sub">Scope = where. Lifetime = how long.</p>
+<div class="grid">
+<div class="card"><table><tr><th>Variable</th><th>Scope</th><th>Lifetime</th></tr>
+<tr><td>Local</td><td>Block</td><td>Until block ends</td></tr>
+<tr><td>Global</td><td>File</td><td>Entire program</td></tr>
+<tr><td>Static local</td><td>Block</td><td>Entire program</td></tr></table></div>
+<div class="card"><h3>Key takeaways</h3><ul><li>One function, one job.</li><li>Pass values instead of using many globals.</li><li>Use clear names.</li></ul></div>
+</div>
+<p class="big">Thank you!</p>
+</div></section>
 
-    /* Minimal Stats Row (Video 00:04 Vibe) */
-    .stats-row {
-      display: flex;
-      gap: clamp(28px, 5vw, 64px);
-      flex-wrap: wrap;
-      margin: 28px 0 36px;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-    }
-    .stat-num {
-      font-family: 'Space Grotesk', sans-serif;
-      font-size: clamp(2rem, 3.5vw, 2.8rem);
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      color: var(--ink);
-    }
-    .stat-lbl {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    /* =========================================================
-       5. GLASS STUDIO CARDS & HIGH-CONTRAST CODE BLOCKS
-       ========================================================= */
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-
-    .studio-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: clamp(20px, 2.4vw, 30px);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 36px rgba(17, 17, 20, 0.04);
-      transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease), border-color 0.3s ease;
-    }
-    .studio-card:hover {
-      transform: translateY(-4px);
-      border-color: var(--border-strong);
-      box-shadow: 0 22px 48px rgba(17, 17, 20, 0.08);
-    }
-
-    .tag {
-      display: inline-block;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(17, 17, 20, 0.06);
-      color: var(--ink);
-      margin-bottom: 14px;
-    }
-
-    ul.clean { list-style: none; display: flex; flex-direction: column; gap: 11px; }
-    ul.clean li {
-      position: relative;
-      padding-left: 16px;
-      font-size: 0.95rem;
-      line-height: 1.55;
-      color: #3A3A3C;
-    }
-    ul.clean li strong { color: var(--ink); }
-    ul.clean li::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 9px;
-      width: 5px; height: 5px;
-      border-radius: 50%;
-      background: var(--ink);
-    }
-
-    .callout {
-      margin-top: 20px;
-      padding: 16px 22px;
-      border-radius: 16px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-strong);
-      font-size: 0.94rem;
-      line-height: 1.55;
-      color: #2C2C2E;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.03);
-    }
-
-    /* Dark Obsidian Code Editor inside Light Studio */
-    .code-card {
-      background: var(--dark-card);
-      color: #E2E8F0;
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 24px 54px rgba(13, 15, 20, 0.16);
-    }
-    .code-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 16px;
-      background: rgba(255, 255, 255, 0.04);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      color: #94A3B8;
-    }
-    .mac-dots { display: flex; gap: 6px; }
-    .mac-dots span { width: 9px; height: 9px; border-radius: 50%; }
-    .mac-dots span:nth-child(1) { background: #FF5F56; }
-    .mac-dots span:nth-child(2) { background: #FFBD2E; }
-    .mac-dots span:nth-child(3) { background: #27C93F; }
-
-    pre {
-      padding: 16px 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(0.76rem, 0.95vw, 0.85rem);
-      line-height: 1.6;
-      overflow-x: auto;
-    }
-    .kw { color: #C084FC; }
-    .fn { color: #38BDF8; }
-    .str { color: #34D399; }
-    .num { color: #FBBF24; }
-    .cmt { color: #64748B; font-style: italic; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-family: 'Inter', sans-serif;
+<nav class="dock">
+<button onclick="go(0)" aria-label="Home">⌂</button>
+<button onclick="go(i-1)" aria-label="Previous">‹</button>
+<span id="num"></span>
+<button onclick="go(i+1)" aria-label="Next">›</button>
+<button onclick="theme()" aria-label="Change theme">◐</button>
+<button onclick="full()" aria-label="Full screen">⛶</button>
+</nav>
+<script>
+const S=[...document.querySelectorAll('.slide')],R=document.querySelector('.ring');
+let i=0,t=0,x=0,y=0;
+function go(n){
+  i=Math.max(0,Math.min(S.length-1,n));
+  S.forEach((s,k)=>{s.classList.toggle('on',k===i);s.classList.toggle('prev',k<i)});
+  num.textContent=(i+1)+' / '+S.length;
+  bar.style.width=(i+1)/S.length*100+'%';
+  R.style.right=(i%2?'55%':'-90px');
+}
+function theme(){t=(t+1)%3;document.body.className=['','dark','gold'][t]}
+function full(){const d=document;d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.()}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(i+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(i-1)}
+});
+addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;if(e.target.closest('pre,table'))x=null},{passive:true});
+addEventListener('touchend',e=>{
+  if(x===null)return;
+  const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(i+(dx<0?1:-1));
+});
+/* 3D tilt */
+document.querySelectorAll('.grid>.card').forEach(c=>{
+  c.onpointermove=e=>{if(e.pointerType!=='mouse')return;const r=c.getBoundingClientRect();
+    c.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*7}deg) translateY(-4px)`};
+  c.onpointerleave=()=>c.style.transform='';
+});
+go(0);
+</script>
+</body>
+</html>family: 'Inter', sans-serif;
       font-size: 0.82rem;
       font-weight: 600;
       padding: 9px 18px;
